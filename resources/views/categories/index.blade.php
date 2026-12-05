@@ -1,3 +1,4 @@
+{{-- File: resources/views/categories/index.blade.php --}}
 @extends('layouts.app')
 
 @section('title', 'Daftar Kategori')
@@ -19,17 +20,19 @@
         <tbody>
             @forelse ($categories as $category)
                 <tr>
-                    <td>{{ $category->id }}</td>
-                    <td>{{ $category->nama_kategori }}</td>
-                    <td>{{ $category->deskripsi ?? '-' }}</td>
+                    <td>{{ $category['id'] }}</td>
+                    <td>{{ $category['nama_kategori'] }}</td>
+                    <td>{{ $category['deskripsi'] ?? '-' }}</td>
                     <td>
-                        <a href="{{ route('categories.edit', $category->id) }}">Edit</a>
-                        |
-                        <form class="inline" action="{{ route('categories.destroy', $category->id) }}" method="POST">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn" style="background:#dc2626; padding: 3px 8px; font-size: 12px;" onclick="return confirm('Yakin ingin menghapus kategori ini?')">Hapus</button>
-                        </form>
+                        <div class="aksi-wrap">
+                            <a href="{{ route('categories.edit', $category['id']) }}" class="btn-edit">✏️ Edit</a>
+                            <form class="inline" action="{{ route('categories.destroy', $category['id']) }}" method="POST"
+                                  onsubmit="return confirm('Yakin hapus kategori ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-hapus">🗑️ Hapus</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             @empty
@@ -40,7 +43,5 @@
         </tbody>
     </table>
 
-    <div style="margin-top: 16px;">
-        {{ $categories->links() }}
-    </div>
+    {{ $categories->links() }}
 @endsection

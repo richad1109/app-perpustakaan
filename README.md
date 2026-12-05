@@ -1,71 +1,91 @@
-﻿# Sistem Perpustakaan Digital Kampus (`app-perpustakaan`)
+﻿# App Perpustakaan Digital Kampus
 
-Proyek aplikasi web manajemen perpustakaan kampus berbasis **Laravel 12** yang dibangun dengan pola arsitektur **Model-View-Controller (MVC)**.
+Sistem informasi perpustakaan berbasis web dibangun dengan Laravel 12.
 
----
+## Fitur
+- Autentikasi login/logout berbasis session
+- Role-based access (admin & petugas)
+- CRUD Buku, Kategori (admin only), Anggota, Peminjaman
+- REST API (`/api/books`, `/api/members`, `/api/loans`, `/api/stats`)
+- Dashboard & Laporan yang mengonsumsi API internal
+- Seeder & Factory dengan data bergaya Indonesia
 
-## 📌 Deskripsi & Tujuan Proyek
-
-Aplikasi **`app-perpustakaan`** dirancang untuk mendigitalkan proses operasional perpustakaan kampus. Tujuan utama dari aplikasi ini adalah mempermudah pengelolaan katalog buku, pendataan anggota perpustakaan, serta pencatatan transaksi peminjaman dan pengembalian buku secara terpusat, aman, dan efisien.
-
----
-
-## 💡 Konsep Arsitektur MVC (Pemahaman Mandiri)
-
-Arsitektur **Model-View-Controller (MVC)** memisahkan tanggung jawab kode ke dalam tiga komponen utama:
-1. **Model (`app/Models/`):** Bertanggung jawab atas pengelolaan data dan logika bisnis aplikasi, menjadi representasi dari tabel-tabel di database (seperti buku, anggota, peminjaman) serta mengelola relasi antar tabel tersebut.
-2. **View (`resources/views/`):** Bertanggung jawab murni atas antarmuka pengguna (tampilan visual/HTML menggunakan Blade template) yang dilihat oleh user, tanpa memuat query atau logika bisnis yang rumit.
-3. **Controller (`app/Http/Controllers/`):** Berperan sebagai jembatan penghubung yang menerima *request* dari pengguna melalui browser, memanggil Model untuk mengambil atau memanipulasi data, lalu mengoper hasilnya ke View untuk ditampilkan kembali kepada pengguna.
-
-Pemisahan ini memastikan kode program lebih rapi (*separation of concerns*), mudah dirawat (*maintainability*), dan memudahkan kolaborasi tim pengembang.
-
----
-
-## 🚀 Cara Menjalankan Proyek Secara Lokal
-
-Ikuti langkah-langkah berikut untuk menjalankan aplikasi di komputer lokal:
-
-### 1. Prasyarat
+## Persyaratan
 - PHP >= 8.2
 - Composer
-- MySQL / MariaDB (melalui Laragon / XAMPP)
+- MySQL / MariaDB
 
-### 2. Kloning & Instalasi Dependensi
+## Instalasi
+
 ```bash
-git clone https://github.com/[USERNAME]/app-perpustakaan.git
+# 1. Clone repository
+git clone https://github.com/richad1109/app-perpustakaan.git
 cd app-perpustakaan
-composer install
-```
 
-### 3. Konfigurasi Environment (`.env`)
-Salin file `.env.example` menjadi `.env` (atau edit file `.env` yang sudah ada):
-```bash
+# 2. Install dependency
+composer install
+
+# 3. Salin dan setup environment
 cp .env.example .env
 php artisan key:generate
 ```
 
-Pastikan konfigurasi database di file `.env` sudah sesuai:
+Edit `.env` sesuaikan koneksi database:
 ```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
 DB_DATABASE=db_perpustakaan
 DB_USERNAME=root
 DB_PASSWORD=
-```
-> *Catatan: Buat database kosong bernama `db_perpustakaan` di phpMyAdmin / MySQL.*
 
-### 4. Menjalankan Server Development
-Jalankan server lokal bawaan Laravel menggunakan perintah Artisan:
+# Port server kedua khusus API internal (wajib berbeda dari server utama)
+INTERNAL_API_URL=http://127.0.0.1:8011
+```
+
 ```bash
-php artisan serve
+# 4. Migrate dan seed database
+php artisan migrate:fresh --seed
 ```
 
-Buka browser dan akses alamat:
-👉 **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
+## Menjalankan Aplikasi
 
----
+Butuh **dua terminal** berjalan bersamaan karena Dashboard dan Laporan mengonsumsi API internal via HTTP Client:
 
-## 🌿 Git Branching Workflow
-- **`main`**: Branch untuk kode rilis yang stabil di setiap checkpoint.
-- **`dev`**: Branch untuk pengembangan aktif seluruh materi dan fitur modul.
+**Terminal 1** (server utama untuk browser):
+```bash
+php artisan serve --port=8000
+```
+
+**Terminal 2** (server khusus panggilan API internal):
+```bash
+php artisan serve --port=8011
+```
+
+Buka browser ke `http://127.0.0.1:8000`
+
+## Akun Login (hasil seeder)
+
+| Email | Password | Role |
+|-------|----------|------|
+| `admin@pens.ac.id` | `password` | Admin |
+| `petugas1@pens.ac.id` | `password` | Petugas |
+| `petugas2@pens.ac.id` | `password` | Petugas |
+
+## API Endpoints
+
+Base URL: `http://127.0.0.1:8011/api`
+Header: `Accept: application/json`
+
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| GET | `/api/books` | Daftar buku (filter `?judul=` / `?category_id=`) |
+| GET | `/api/books/{id}` | Detail buku |
+| POST | `/api/books` | Buat buku baru |
+| PUT | `/api/books/{id}` | Update buku |
+| DELETE | `/api/books/{id}` | Hapus buku |
+| GET | `/api/members` | Daftar anggota |
+| GET | `/api/members/{id}` | Detail anggota |
+| GET | `/api/loans` | Daftar peminjaman |
+| POST | `/api/loans` | Buat peminjaman |
+| PUT | `/api/loans/{id}/kembalikan` | Tandai dikembalikan |
+| GET | `/api/stats` | Statistik ringkasan |
+
+Dokumentasi lengkap: [API.md](./API.md)

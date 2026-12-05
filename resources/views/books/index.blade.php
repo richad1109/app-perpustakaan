@@ -1,3 +1,4 @@
+{{-- File: resources/views/books/index.blade.php --}}
 @extends('layouts.app')
 
 @section('title', 'Daftar Buku')
@@ -16,30 +17,31 @@
                 <th>Penerbit</th>
                 <th>Tahun</th>
                 <th>Stok</th>
-                <th>ID Kategori</th>
+                <th>Kategori</th>
                 <th>Aksi</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($books as $book)
                 <tr>
-                    <td>{{ $book->id }}</td>
-                    <td>{{ $book->judul }}</td>
-                    <td>{{ $book->penulis }}</td>
-                    <td>{{ $book->penerbit }}</td>
-                    <td>{{ $book->tahun_terbit }}</td>
-                    <td>{{ $book->stok }}</td>
-                    <td>{{ $book->category_id }}</td>
+                    <td>{{ $book['id'] }}</td>
+                    <td>{{ $book['judul'] }}</td>
+                    <td>{{ $book['penulis'] }}</td>
+                    <td>{{ $book['penerbit'] }}</td>
+                    <td>{{ $book['tahun_terbit'] }}</td>
+                    <td>{{ $book['stok'] }}</td>
+                    <td>{{ $book['category']['nama_kategori'] }}</td>
                     <td>
-                        <a href="{{ route('books.show', $book->id) }}">Detail</a>
-                        |
-                        <a href="{{ route('books.edit', $book->id) }}">Edit</a>
-                        |
-                        <form class="inline" action="{{ route('books.destroy', $book->id) }}" method="POST">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn" style="background:#dc2626; padding: 3px 8px; font-size: 12px;" onclick="return confirm('Yakin ingin menghapus buku ini?')">Hapus</button>
-                        </form>
+                        <div class="aksi-wrap">
+                            <a href="{{ route('books.show', $book['id']) }}" class="btn-detail">🔍 Detail</a>
+                            <a href="{{ route('books.edit', $book['id']) }}" class="btn-edit">✏️ Edit</a>
+                            <form class="inline" action="{{ route('books.destroy', $book['id']) }}" method="POST"
+                                  onsubmit="return confirm('Yakin hapus buku ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-hapus">🗑️ Hapus</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             @empty
@@ -50,9 +52,6 @@
         </tbody>
     </table>
 
-    <div style="margin-top: 16px;">
-        {{ $books->links() }}
-    </div>
+    {{ $books->links() }}
 
-    <p><em>Catatan: kolom kategori masih menampilkan ID. Menampilkan nama kategori memerlukan Eloquent Relationship, dipelajari di Pertemuan 7.</em></p>
 @endsection

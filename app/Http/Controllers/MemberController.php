@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreMemberRequest;
 use App\Models\Member;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class MemberController extends Controller
 {
@@ -35,7 +34,7 @@ class MemberController extends Controller
 
     public function show(string $id)
     {
-        $member = Member::findOrFail($id);
+        $member = Member::with(['loans.loanItems.book', 'loans.user'])->findOrFail($id);
 
         return view('members.show', compact('member'));
     }
@@ -52,12 +51,12 @@ class MemberController extends Controller
         $member = Member::findOrFail($id);
 
         $validated = $request->validate([
-            'nama' => 'required|string|max:100',
-            'nim' => ['required', 'string', 'max:20', Rule::unique('members')->ignore($member->id)],
-            'email' => ['required', 'email', 'max:100', Rule::unique('members')->ignore($member->id)],
+            'nama'          => 'required|string|max:100',
+            'nim'           => 'required|string|max:20|unique:members,nim,' . $member->id,
+            'email'         => 'required|email|max:100|unique:members,email,' . $member->id,
             'nomor_telepon' => 'required|string|max:15',
-            'alamat' => 'required|string',
-            'status' => 'required|in:aktif,nonaktif',
+            'alamat'        => 'required|string',
+            'status'        => 'required|in:aktif,nonaktif',
         ]);
 
         $member->update($validated);
